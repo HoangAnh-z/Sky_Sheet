@@ -1,7 +1,7 @@
 # 032 — Làm mới Phòng Nhạc Sky và đẩy lên GitHub
 
 - Ngày ghi: 2026-12-26 (`Asia/Saigon`).
-- Trạng thái: Đã xong mã; chờ triển khai.
+- Trạng thái: Đã hoàn thành.
 - Nguồn: Phiên hiện tại, kèm skill `ui-ux-pro-max`.
 - Liên quan: [Báo cáo 031](../ui-031/README.md).
 
@@ -17,7 +17,6 @@
 ## 3. Thực hiện và quyết định
 
 - Tạo nhánh `upgrade4` từ `origin/main` tại `9a68e89`. Nội dung trùng với `upgrade3`. Giữ báo cáo 031 và loại thư mục kỹ năng cục bộ khỏi commit.
-
 - Làm mới năm tab, thanh phát, bàn đàn, bảng màu và hộp thoại. Dùng biểu tượng SVG ở các thao tác chính, nền đặc ở vùng đọc và bố cục thích ứng. Máy chủ dev nhận đúng MIME của SVG.
 - Đổi cách trình bày bảng MIDI trên màn hẹp, giữ nguyên bộ chuyển đổi. Bổ sung sửa nốt bằng bàn phím, giữ tiêu điểm M/S, làm rõ xóa nốt và xóa lớp.
 - Chặn lưu khi bản chữ chưa áp dụng để giữ nội dung vừa nhập. Không tự áp dụng, đăng công khai hoặc thay đổi cơ sở dữ liệu.
@@ -33,7 +32,10 @@
 | `npm test` | Qua 122 kiểm tra, gồm 15 kiểm tra giao diện. Đã bổ sung ca bản nháp và tiêu điểm M/S. | SQLite tạm và các môi trường giả lập theo bộ test |
 | `npm run build` | Đã tạo `public/index.html` và `public/assets/`. | Chỉ kiểm tra build tại máy |
 | `npm run test:e2e` | Qua Chromium 1440 × 1000, 390 × 844 và 844 × 390. Thêm kiểm tra tiêu điểm ở 375 × 667, chỉnh lưới bằng bàn phím và bảng MIDI. | Không dùng tài khoản hoặc DB production |
+| GitHub và Vercel | `git ls-remote` xác nhận commit giao diện `0b9bc56` trên `main` và `upgrade4`. GitHub báo Vercel đã triển khai thành công. | Đối chiếu sau khi đẩy mã |
+| [Domain production](https://musicsheet-azure.vercel.app/) | HTML, CSS, SVG và hai file JS thay đổi khớp bản tại máy sau khi cập nhật. API phiên và danh sách công khai trả 200. Chromium thấy đủ 15 phím, 5 tab, mở được Bản nhạc và không có lỗi JS ở 1366 × 768, 390 × 844, 844 × 390. | Chỉ đọc, không ghi dữ liệu hay đăng nhập trên production |
 
 ## 5. Kết quả và bàn giao
 
-- Hoàn thành mã và kiểm thử tại máy. Cập nhật mục lục và tiến độ. Bước tiếp theo là đẩy GitHub và xác minh domain chính.
+- Hoàn thành mã, kiểm thử, đẩy GitHub và xác minh Vercel. Đã cập nhật mục lục và tiến độ.
+- Giới hạn còn lại là chưa thử trên điện thoại vật lý hoặc Safari. Các luồng có ghi dữ liệu được kiểm thử ở máy với DB riêng.

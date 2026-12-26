@@ -7,7 +7,7 @@
 
 **Bản Production đã chạy tại [musicsheet-azure.vercel.app](https://musicsheet-azure.vercel.app/).** Trang chính và API công khai trả 200. URL riêng của deployment trong yêu cầu 008 chuyển sang đăng nhập Vercel.
 
-Nhánh `upgrade2` từng được merge vào `main` tại `a127c8f`. Bản sửa 022 bỏ nút **Chơi đàn** cạnh **Mở rộng lưới** và bỏ tiêu đề kế thừa khi bắt đầu bản nháp ghi từ đàn. Bản sửa 022–023 hiện có trong commit `59661ee` trên `upgrade2`. Phiên này chưa xác minh bản deploy Production. Đề xuất chuyển MP3 sang MIDI tạm dừng.
+Nhánh `upgrade2` từng được merge vào `main` tại `a127c8f`. Bản sửa 022 bỏ nút **Chơi đàn** cạnh **Mở rộng lưới** và bỏ tiêu đề kế thừa khi bắt đầu bản nháp ghi từ đàn. Bản sửa 022–023 hiện có trong commit `59661ee` trên `upgrade2`. Đề xuất chuyển MP3 sang MIDI tạm dừng.
 
 Khung soạn có nút **Soạn nhạc mới** để mở bài trống một lớp. Trang hỏi trước khi bỏ các thay đổi chưa lưu.
 
@@ -19,7 +19,7 @@ Bản sửa 030 trên `upgrade3` đổi **Lặp** thành công tắc và thêm v
 
 Nhiệm vụ 031 đã có [báo cáo UI/UX và ảnh minh chứng](ui-031/README.md). Đã kiểm tra bằng Chromium mô phỏng và SQLite tạm. Đợt phân tích này chỉ cập nhật tài liệu.
 
-Nhiệm vụ 032 triển khai giao diện mới trên nhánh `upgrade4`. Các tab, bố cục đàn, lưới, bảng MIDI, biểu mẫu và Cộng đồng đã được cập nhật. Văn bản chưa áp dụng được giữ lại khi bấm lưu sớm. Xem [nhật ký 032](prompts/032-lam-moi-giao-dien.md) để biết kết quả kiểm tra và triển khai.
+Nhiệm vụ 032 đã đẩy giao diện mới `0b9bc56` lên `upgrade4` và `main`, xác minh trên Vercel Production ngày 2026-12-26. Các tab, bố cục đàn, lưới, bảng MIDI, biểu mẫu và Cộng đồng đã được cập nhật. Văn bản chưa áp dụng được giữ lại khi bấm lưu sớm. Xem [nhật ký 032](prompts/032-lam-moi-giao-dien.md) để biết kết quả kiểm tra và triển khai.
 
 | Phần | Trạng thái hiện tại |
 |---|---|
@@ -42,6 +42,8 @@ Nhiệm vụ 032 triển khai giao diện mới trên nhánh `upgrade4`. Các ta
 | Phóng to điện thoại | Bản tại máy giữ 3 hàng × 5 phím cả ngang lẫn dọc, có chế độ phóng to trong trang và cùng bảng màu phím |
 
 ## Kết quả kiểm tra đã có
+
+Nhiệm vụ **032** qua 122 kiểm tra, build và hai bộ kiểm thử Chromium. Domain chính đã phục vụ mã mới và hai API đọc trả 200. Đã xem trang trên Chromium mô phỏng máy tính và điện thoại. Chưa thử tài khoản thật hoặc thiết bị vật lý.
 
 Kiểm tra nhánh `upgrade2` và phạm vi tích hợp được ghi tại [021](prompts/021-tich-hop-ban-piano-vao-upgrade2.md). Các mốc dưới đây là lịch sử trước khi tích hợp.
 

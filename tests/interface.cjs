@@ -187,6 +187,35 @@ function check(name, fn) { fn(); checks.push(name); }
       delete w.document.hidden;
     });
 
+    check('Saving a pending text edit preserves the draft until Apply', () => {
+      $('tab-sheet').click();
+      var before = w.localStorage.getItem('phongnhacsky.songs');
+      $('sheet').value = '# title Draft\nQ -';
+      $('sheet').dispatchEvent(new w.Event('input', { bubbles: true }));
+      change('titleIn', 'Draft 2');
+      $('saveBtn').click();
+      assert.equal(w.localStorage.getItem('phongnhacsky.songs'), before);
+      assert.equal(w.document.activeElement, $('applyBtn'));
+      assert.equal($('sheet').value, '# title Draft 2\nQ -');
+      $('applyBtn').click();
+      $('tab-sheet').click();
+      $('saveBtn').click();
+      const saved = JSON.parse(w.localStorage.getItem('phongnhacsky.songs')).at(-1);
+      assert.equal(saved.title, 'Draft 2');
+      assert.match(saved.text, /\nQ/);
+      assert.equal($('songs').querySelector('.song span').textContent, 'Draft 2');
+    });
+    check('Mute and solo preserve focus and announce the target layer', () => {
+      $('tab-compose').click();
+      for (const button of w.document.querySelectorAll('.trk-mix button')) {
+        button.focus();
+        button.click();
+        assert.equal(w.document.activeElement, button);
+        assert.equal(button.getAttribute('aria-pressed'), 'true');
+        assert.ok(button.getAttribute('aria-label').includes(w.__song().tracks[0].name));
+        button.click();
+      }
+    });
     assert.deepEqual(app.errors, []);
     await new Promise(resolve => setTimeout(resolve, 20));
   } finally { app.dom.window.close(); }

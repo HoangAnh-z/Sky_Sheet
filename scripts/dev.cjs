@@ -15,7 +15,7 @@ function createDevServer(options = {}) {
   if (!url) fs.mkdirSync(path.dirname(dataFile), { recursive: true });
   const database = options.database || createDatabase({ url: url || pathToFileURL(dataFile).href, authToken });
   const api = createHandler({ getDatabase: () => database, secureCookies: false, now: options.now });
-  const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
+  const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname === '/api/account') return api(req, res);

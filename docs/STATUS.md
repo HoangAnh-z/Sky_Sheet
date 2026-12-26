@@ -1,7 +1,7 @@
 # Tiến độ hiện tại — Phòng Nhạc Sky
 
-- Cập nhật: **2026-11-24**, múi giờ `Asia/Saigon`.
-- Bản ghi mới nhất: [030 — Ô trạng thái và công tắc Lặp](prompts/030-trang-thai-va-cong-tac-lap.md).
+- Cập nhật: **2026-12-26**, múi giờ `Asia/Saigon`.
+- Bản ghi mới nhất: [032 — Làm mới giao diện](prompts/032-lam-moi-giao-dien.md).
 
 ## Đang ở đâu?
 
@@ -13,9 +13,13 @@ Khung soạn có nút **Soạn nhạc mới** để mở bài trống một lớ
 
 Bản sửa 024–028 đã có trong commit `284363c` trên `upgrade3`. **Ghi tiếp** nối vào cuối lớp đang chọn, kể cả sau bước nghỉ. Máy tính hiện hướng dẫn **Space** và **Shift**. Màn hình cảm ứng có nút **Nghỉ** và **Hợp âm** trong lúc ghi. **Soạn nhạc mới** hỏi trước nếu bản hiện tại có thay đổi chưa lưu.
 
-Bản sửa 029 đang ở thư mục làm việc trên `upgrade3`. Ô **Bước hiện tại** cập nhật theo bài trong lúc phát, có mũi tên và nút **Đến**. **Dừng** giữ bước vừa phát để **Phát tiếp**.
+Bản sửa 029–030 đã có trong commit `92b6971` trên `upgrade3` theo kiểm tra Git ở phiên 031. Ô **Bước hiện tại** cập nhật theo bài trong lúc phát, có mũi tên và nút **Đến**. **Dừng** giữ bước vừa phát để **Phát tiếp**.
 
 Bản sửa 030 trên `upgrade3` đổi **Lặp** thành công tắc và thêm viền màu ô trạng thái phát, ghi, tập hoặc tạm dừng.
+
+Nhiệm vụ 031 đã có [báo cáo UI/UX và ảnh minh chứng](ui-031/README.md). Đã kiểm tra bằng Chromium mô phỏng và SQLite tạm. Đợt phân tích này chỉ cập nhật tài liệu.
+
+Nhiệm vụ 032 triển khai giao diện mới trên nhánh `upgrade4`. Các tab, bố cục đàn, lưới, bảng MIDI, biểu mẫu và Cộng đồng đã được cập nhật. Văn bản chưa áp dụng được giữ lại khi bấm lưu sớm. Xem [nhật ký 032](prompts/032-lam-moi-giao-dien.md) để biết kết quả kiểm tra và triển khai.
 
 | Phần | Trạng thái hiện tại |
 |---|---|

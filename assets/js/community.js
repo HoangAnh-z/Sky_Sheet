@@ -27,23 +27,24 @@
       if (post.composer) article.append(el('p', 'Tác giả nhạc gốc: ' + post.composer, 'hint'));
       if (post.creditUsername) article.append(el('p', 'Chuyển soạn từ bản chia sẻ của @' + post.creditUsername, 'hint'));
       if (post.description) article.append(el('p', post.description, 'post-description'));
-      var actions = el('div', null, 'row');
+      var main = el('div', null, 'row post-main'), actions = el('div', null, 'row');
       actions.append(button('Chi tiết & bình luận (' + post.comments + ')', function () { return openPost(post.id); }));
       var previewButton = button('Nghe thử (30 giây)', async function () {
         var version = feedVersion;
         var data = await cloud.community('post', 'GET', undefined, { id: post.id });
         if (version === feedVersion && document.contains(previewButton)) options.preview(data.post, previewButton);
       });
-      actions.append(previewButton);
-      var like = button((post.liked ? '♥ Đã thích ' : '♡ Thích ') + post.likes, async function () {
+      previewButton.classList.add('primary'); main.append(previewButton);
+      var like = button((post.liked ? 'Đã thích ' : 'Thích ') + post.likes, async function () {
         var data = await cloud.community('like', 'PUT', { id: post.id, active: !post.liked });
         post.liked = data.active; post.likes = data.count; renderPosts(); if (current && current.id === post.id) { current.liked = data.active; current.likes = data.count; renderDetail(current); }
-      }, true); like.setAttribute('aria-pressed', post.liked); actions.append(like);
+      }, true); like.classList.add('like'); like.setAttribute('aria-pressed', post.liked); actions.append(like);
       var copy = button(post.saved ? 'Đã có trong thư viện' : 'Thêm vào thư viện', async function () {
         var data = await cloud.community('copy-post', 'POST', { id: post.id });
         await cloud.refresh(); post.saved = true; renderPosts();
         options.toast(data.alreadySaved ? 'Bài này đã có trong thư viện.' : 'Đã thêm bản sao riêng vào thư viện, giữ nguồn @' + post.username + '.');
-      }, true); actions.append(copy);
+      }, true); main.append(copy);
+      article.append(main, actions);
       if (!post.own) {
         var follow = button(post.following ? 'Đang theo dõi @' + post.username : 'Theo dõi @' + post.username, async function () {
           var data = await cloud.community('follow', 'PUT', { userId: post.userId, active: !post.following });
@@ -52,6 +53,8 @@
           options.toast(data.active ? 'Đã theo dõi @' + post.username : 'Đã bỏ theo dõi @' + post.username);
         }, true); follow.setAttribute('aria-pressed', post.following); actions.append(follow);
       } else {
+        actions = el('div', null, 'row owner-actions');
+        article.append(actions);
         actions.append(button('Cập nhật bài công khai', function () { return openPublish(post.sourceSongId); }, true));
         actions.append(button('Gỡ công khai', async function () {
           await cloud.community('post', 'DELETE', { id: post.id });
@@ -59,7 +62,7 @@
           await loadFeed(false); options.toast('Đã gỡ công khai. Các bản sao người khác đã lưu vẫn được giữ.');
         }, true));
       }
-      article.append(actions); return article;
+      return article;
     }
     function renderPosts() {
       $('communityPosts').textContent = ''; posts.forEach(function (post) { $('communityPosts').append(rowFor(post)); });

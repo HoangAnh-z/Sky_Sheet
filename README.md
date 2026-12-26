@@ -26,7 +26,7 @@ Sau đó mở http://localhost:5173. Dừng server bằng Ctrl+C.
 ## Bố cục và cách chơi
 
 - Thanh phát/ghi luôn ở ngoài các tab. Máy tính dùng bố cục hai cột theo chiều cao màn hình; điện thoại xếp dọc, thanh phát/ghi bám trên cùng. Danh sách nhiều lớp và bản nhạc dài cuộn trong vùng riêng.
-- **Soạn nhạc**: khung piano roll có cột phím cố định để nghe nốt, kéo nốt, hoàn tác và cột 64 px. Ô **Bước hiện tại** chạy theo bài. Nhập số hoặc dùng hai mũi tên rồi bấm **Đến** để đổi vị trí, kể cả khi đang phát. **Dừng** giữ bước vừa nghe để **Phát tiếp** từ đầu bước đó. Công tắc **Hiện tất cả lớp** ghép nốt theo màu, kể cả khi trùng ô. Sửa nốt và hoàn tác áp dụng cho lớp đang chọn. Trên điện thoại, bật **Sửa nốt** trước khi chạm hoặc kéo nốt.
+- **Soạn nhạc**: khung piano roll có cột phím cố định để nghe nốt, kéo nốt, hoàn tác và cột 64 px. Ô **Bước hiện tại** chạy theo bài. Nhập số hoặc dùng hai mũi tên rồi bấm **Đến** để đổi vị trí, kể cả khi đang phát. **Dừng** giữ bước vừa nghe để **Phát tiếp** từ đầu bước đó. Công tắc **Tất cả lớp** ghép nốt theo màu, kể cả khi trùng ô. Sửa nốt và hoàn tác áp dụng cho lớp đang chọn. Trên điện thoại, bật **Sửa nốt** trước khi chạm hoặc kéo nốt.
 - **Soạn nhạc mới** mở một bài trống có một lớp đàn hạc. Nếu bài hiện tại có thay đổi chưa lưu, trang hỏi trước khi bỏ bản đang sửa. Bài đã lưu vẫn nằm trong Thư viện.
 - **Dàn nhạc**: nút tròn chọn lớp để chơi và soạn. M tắt tiếng, S nghe riêng. M vẫn có hiệu lực khi bật S. **Mở rộng lưới** ẩn đàn bên trái trên màn hình rộng. Dùng **Phóng to** trong mục **Chơi đàn** để mở bàn phím toàn màn hình khi được hỗ trợ.
 - **Thư viện**: bài mẫu, bài lưu tại máy khi dùng khách, hoặc thư viện riêng theo tài khoản khi đăng nhập. Có bài Ode to Joy ba lớp để thử.
@@ -34,15 +34,15 @@ Sau đó mở http://localhost:5173. Dừng server bằng Ctrl+C.
 - **Cộng đồng**: tìm bài/người đăng, nghe thử, lưu bản sao về thư viện, thích, theo dõi và bình luận. Cần chạy backend để dùng; MIDI và chế độ khách vẫn dùng được trên trang tĩnh.
 - **Âm thanh**: thay mẫu âm theo từng nhạc cụ.
 - Sáng/tối: nút ở góc phải, lựa chọn được lưu trong trình duyệt. Lần đầu theo giao diện hệ thống.
-- **Bật chơi bằng bàn phím**: bấm nút dưới đàn để kích hoạt QWERT / ASDFG / ZXCVB và mở âm thanh. Mỗi lần mở trang, bàn phím bắt đầu ở trạng thái tắt; bấm trực tiếp lên đàn luôn hoạt động. Khi nhập tên/bản nhạc, phím đàn tạm dừng để bạn gõ bình thường; bấm lên đàn để tiếp tục. Sau khi đổi lựa chọn âm sắc/chế độ, trang tự bỏ focus khỏi danh sách để phím đàn nhận lại ngay. Phím dựa trên vị trí vật lý để bộ gõ tiếng Việt không làm đổi nốt.
+- **Bật chơi bằng bàn phím**: bấm nút dưới đàn (trên điện thoại cảm ứng, mở **Phím tắt & tùy chọn ghi**) để kích hoạt QWERT / ASDFG / ZXCVB và mở âm thanh. Mỗi lần mở trang, bàn phím bắt đầu ở trạng thái tắt; bấm trực tiếp lên đàn luôn hoạt động. Khi nhập tên/bản nhạc, phím đàn tạm dừng để bạn gõ bình thường; bấm lên đàn để tiếp tục. Sau khi đổi lựa chọn âm sắc/chế độ, trang tự bỏ focus khỏi danh sách để phím đàn nhận lại ngay. Phím dựa trên vị trí vật lý để bộ gõ tiếng Việt không làm đổi nốt.
 - **⛶ Phóng to** mở đàn với **3 hàng, mỗi hàng 5 phím** ở cả chiều ngang và dọc. Trình duyệt có thể mở fullscreen gốc hoặc phóng to trong trang. Các nút Phát/Ghi/Tập theo đèn và Lặp vẫn dùng được. **✕ Thu nhỏ** trả đàn về vị trí cũ và giữ tiến độ tập.
-- **Màu sắc** phối màu phím và nền gradient theo bốn bộ: tím lavender mặc định, xanh bạc hà, xanh trời và hồng đào. Có thể tự chọn từng màu hoặc bấm **Dùng màu của bộ** để khôi phục. Các màu tự điều chỉnh theo giao diện sáng/tối và được lưu trên trình duyệt.
+- **Bảng màu** phối màu phím và nền gradient theo bốn bộ: tím lavender mặc định, xanh bạc hà, xanh trời và hồng đào. Có thể tự chọn từng màu hoặc bấm **Dùng màu của bộ** để khôi phục. Các màu tự điều chỉnh theo giao diện sáng/tối và được lưu trên trình duyệt.
 
 Ba cách chơi nhiều lớp:
 
-1. **Chồng âm sắc**: mục “Khi bấm đàn” → “Chồng các lớp có bật Chơi”. Ô **Chơi** hiện trong Dàn nhạc khi bật chế độ này. Một phím phát cùng nốt trên các lớp đã tích, theo quãng tám, âm lượng và M/S của từng lớp. Chỉnh nhạc cụ ở từng thẻ trong Dàn nhạc. Có thể bấm nhiều phím cùng lúc hoặc dùng nhiều ngón trên màn hình cảm ứng.
+1. **Chồng âm sắc**: mục “Khi bấm đàn” → “Chồng lớp”. Ô **Chơi** hiện trong Dàn nhạc khi bật chế độ này. Một phím phát cùng nốt trên các lớp đã tích, theo quãng tám, âm lượng và M/S của từng lớp. Chỉnh nhạc cụ ở từng thẻ trong Dàn nhạc. Có thể bấm nhiều phím cùng lúc hoặc dùng nhiều ngón trên màn hình cảm ứng.
 2. **Chơi trên nền**: bấm Phát để chạy bản phối, rồi tự chơi lớp đang chọn. Để tránh trùng giai điệu có sẵn, bật M ở lớp giai điệu cũ rồi thêm một lớp mới để tự đàn. M tắt cả phần phát và tiếng đàn tay của lớp đó.
-3. **Ghi từng bước**: chọn lớp rồi bấm **Ghi từ đàn** nếu lớp trống, hoặc **Ghi tiếp** để nối sau nốt hoặc bước nghỉ cuối. **Dừng ghi** giữ đoạn vừa nhập. Dùng **Soạn nhạc mới** để mở bài trống, hoặc **Xóa lớp này** để làm lại riêng lớp đang chọn. Mỗi lần bấm ghi một bước. Dùng **Space** để nghỉ, giữ **Shift** khi bấm các nốt cần ghi cùng cột rồi thả để chốt hợp âm. Trên điện thoại, hai nút **Nghỉ** và **Hợp âm** nằm ngay dưới các phím trong **Chơi đàn**. Khung soạn cuộn tới bước vừa ghi. Nếu ghi từ bài đã mở, bạn có thể đặt tên cho bản nháp trong **Bản nhạc & AI** rồi lưu thành bài khác. Rời tab trình duyệt dừng lượt ghi.
+3. **Ghi từng bước**: chọn lớp rồi bấm **Ghi từ đàn** nếu lớp trống, hoặc **Ghi tiếp** để nối sau nốt hoặc bước nghỉ cuối. **Dừng ghi** giữ đoạn vừa nhập. Dùng **Soạn nhạc mới** để mở bài trống, hoặc **Xóa nốt trong lớp** để làm lại riêng lớp đang chọn. Mỗi lần bấm ghi một bước. Dùng **Space** để nghỉ, giữ **Shift** khi bấm các nốt cần ghi cùng cột rồi thả để chốt hợp âm. Trên điện thoại, hai nút **Nghỉ** và **Hợp âm** nằm ngay dưới các phím trong **Chơi đàn**. Khung soạn cuộn tới bước vừa ghi. Nếu ghi từ bài đã mở, bạn có thể đặt tên cho bản nháp trong **Bản nhạc & AI** rồi lưu thành bài khác. Rời tab trình duyệt dừng lượt ghi.
 
 ### Tập theo đèn
 
@@ -52,13 +52,18 @@ Chế độ này chờ người chơi, không ép theo BPM và không tự phát
 
 Đổi bài/lớp, sửa nốt hoặc điểm bắt đầu sẽ kết thúc lượt tập để tránh gợi ý cũ. Bấm Phát hoặc Ghi cũng kết thúc tập và chuyển sang chức năng tương ứng. Các nốt gợi ý chỉ theo lớp đang chọn; lựa chọn chơi chồng âm sắc vẫn áp dụng cho tiếng đàn tay.
 
+## Lưới nốt và bản nháp
+
+- Chọn lưới bằng Tab, dùng các phím mũi tên để di chuyển, Home/End để đến đầu hoặc cuối lưới, Enter để đặt hoặc bỏ nốt và Shift + Enter để đặt điểm phát. Mỗi nhóm gồm bốn bước. **Xóa nốt trong lớp** giữ lại lớp, còn **Xóa lớp** trong Dàn nhạc bỏ cả lớp.
+- Trong **Bản nhạc & AI** (trên màn hình hẹp là **Bản nhạc**), văn bản vừa nhập hoặc chuyển từ MIDI cần được **Áp dụng vào lưới** trước khi lưu. Bấm lưu sớm sẽ giữ văn bản và nhắc bạn áp dụng. Áp dụng thay nội dung lưới hiện tại. Trở lại tab này để lưu bản trên lưới tại máy hoặc vào tài khoản. Bản nháp chưa lưu không được giữ khi tải lại trang.
+
 ## Nhập MIDI trong Bản nhạc & AI
 
 1. Mở tab **Bản nhạc & AI → Nhập file MIDI**, chọn `.mid` hoặc `.midi`. File được đọc trên trình duyệt, không gửi bản gốc lên server.
 2. File tự chuyển ngay theo cách xử lý của `kiem-tra-midi.html` người dùng cung cấp. Bảng cho chọn 1–8 lớp, sửa tên, nhạc cụ và quãng tám từng lớp. Track không có nốt được bỏ khỏi bảng; bộ gõ không được chọn mặc định. Tối đa 1 MB, 20.000 nốt và 128 track nguồn.
 3. Tự tìm tông trong -6…+5 bán âm, gấp nốt giai điệu về C4–C6 rồi chọn nốt tự nhiên gần nhất. Nhạc cụ mặc định cho lớp có cao độ là bass/quãng -1 ở lớp thấp, piano ở lớp đầu, dàn dây ở lớp thứ hai, đàn hạc ở các lớp tiếp. Nếu bật lớp MIDI chỉ có trống ở kênh 10, các tiếng General MIDI được ánh xạ sang **Bộ trống**, phần giai điệu giữ cách tính tông riêng. Bạn có thể thay tên bài, BPM 50–220 và các thiết lập lớp.
 4. Mặc định chuyển **Toàn bộ file**, tối đa 4.096 bước/lớp và 200.000 ký tự. Bài quá dài được báo để chọn **Chỉ một đoạn** (điểm bắt đầu theo phách, độ dài 1–2.048 phách); không tự cắt bài. Thay lựa chọn sẽ tạo lại kết quả; khi đang gõ, bấm **Tạo bản nhạc** hoặc rời ô để cập nhật.
-5. Xem báo cáo gấp quãng, quy nốt gần nhất, làm tròn nhịp, gộp nốt trùng và ngoài đoạn; nghe thử tối đa 30 giây. Sau đó bấm **Đưa vào ô bản nhạc**, kiểm tra rồi bấm **Áp dụng**, **Lưu bài**.
+5. Xem báo cáo gấp quãng, quy nốt gần nhất, làm tròn nhịp, gộp nốt trùng và ngoài đoạn; nghe thử tối đa 30 giây. Sau đó bấm **Đưa vào ô bản nhạc**, kiểm tra rồi bấm **Áp dụng vào lưới**. Trở lại **Bản nhạc & AI** để lưu bản trên lưới.
 
 Đưa vào ô chữ chưa thay bài đang chơi cho đến khi Áp dụng. Chuyển đổi dùng ticks/PPQ, đưa về lưới nửa phách và một BPM chung: trường độ riêng, pedal, pitch bend, rubato/tempo map không được giữ nguyên. Đây là bản chuyển soạn cho đàn Sky, không phải trình phát MIDI chính xác. MIDI dùng đồng hồ SMPTE chưa được hỗ trợ. PDF/nhận dạng ký hiệu nhạc để giai đoạn sau.
 
@@ -192,7 +197,7 @@ Những lần sau chỉ cần push mã lên nhánh Production đã chọn, Verce
 - Username dài 3–24 ký tự `a-z`, `0-9`, `_`, không phân biệt hoa thường; mật khẩu đăng ký dài 8–128 ký tự. Không có email/bí danh email và chưa có chức năng quên mật khẩu.
 - Ba bảng chính: `users`, `sessions`, `songs`. Bảng phụ `auth_limits` giới hạn thử đăng nhập/đăng ký qua nhiều lần chạy Function. Mật khẩu dùng scrypt với salt riêng; DB chỉ giữ băm token phiên. Cookie HttpOnly/SameSite, có Secure trên Vercel; phiên hết hạn sau 7 ngày.
 - Mọi truy vấn bài đều kiểm tra người dùng từ phiên phía server; không tin `user_id` do frontend gửi. Chống ghi từ website khác bằng kiểm tra Origin và JSON. Tab cũ bị chặn nếu cookie đã đổi sang tài khoản khác.
-- Tối đa 100 bài/tài khoản, tên 80 ký tự, nội dung 200.000 ký tự, BPM 50–220. Lưu cùng tên sẽ cập nhật bài đó; chỉnh sửa chỉ đồng bộ sau khi bấm **Lưu vào tài khoản**.
+- Tối đa 100 bài/tài khoản, tên 80 ký tự, nội dung 200.000 ký tự, BPM 50–220. Lưu cùng tên sẽ cập nhật bài đó; chỉnh sửa chỉ đồng bộ sau khi bấm **Lưu bản trên lưới vào tài khoản**.
 - **Chép bài trên máy vào tài khoản** giữ bản tại máy và bỏ qua tên đã có, bài không hợp lệ hoặc vượt giới hạn thư viện. Dữ liệu khách không tự nhập vào tài khoản.
 - Đăng xuất vô hiệu hóa phiên ở server, xóa thư viện tài khoản trong bộ nhớ và đưa khung soạn về bài mẫu. Bài khách vẫn còn ở localStorage. Mẫu âm cá nhân và sáng/tối vẫn lưu tại máy.
 - Dữ liệu trình duyệt tách theo tên miền: bài khách/mẫu âm trên GitHub Pages không tự xuất hiện ở link Vercel. Sao chép bản nhạc dạng chữ từ link cũ sang link mới để lưu, nạp lại mẫu âm nếu cần.

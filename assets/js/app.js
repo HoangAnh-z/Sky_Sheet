@@ -28,7 +28,7 @@
   var recordDirtyColumns = new Set();
   var practice = null, practiceColumn = -1;
   var communityUI = null, previewPlayer = null, editingSongId = null;
-  var songBaseline = '';
+  var songBaseline = '', lastSheet = '', pendingSheet = false;
   var columns = new Map(), padEls = [], rlEls = [];
   var rollHistory = new WeakMap();
   var resetRollScroll = false;
@@ -152,9 +152,9 @@
     for (var c = first; c < end; c++) {
       if (columns.has(c)) continue;
       var column = document.createElement('div'), header = document.createElement('button');
-      column.className = 'roll-column';
+      column.className = 'roll-column' + (c % 8 >= 4 ? ' alternate' : '');
       column.style.setProperty('--column', c);
-      header.type = 'button';
+      header.type = 'button'; header.tabIndex = -1;
       header.className = 'hd';
       header.setAttribute('aria-label', 'Đặt điểm phát tại bước ' + (c + 1));
       header.title = 'Bước ' + (c + 1);
@@ -272,6 +272,41 @@
     var roll = $('#roll'), wrap = $('#rollWrap');
     var stepField = $('#rollStep'), jumpForm = $('#rollJump');
     wrap.addEventListener('scroll', updateRollWindow, { passive: true });
+    // Một điểm Tab duy nhất cho vùng nốt, kể cả khi các cột được tạo lại.
+    var keyStep = 0, keyNote = 0;
+    function highlightCell() {
+      var previous = roll.querySelector('.key-focus');
+      if (previous) previous.classList.remove('key-focus');
+      keyStep = Math.max(0, Math.min(song.steps.length - 1, keyStep));
+      keyNote = Math.max(0, Math.min(14, keyNote));
+      scrollToColumn(keyStep);
+      updateRollWindow();
+      var cell = columns.get(keyStep).children[15 - keyNote];
+      cell.classList.add('key-focus');
+      if (cell.scrollIntoView) cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      $('#rollPosition').textContent = 'Bước ' + (keyStep + 1) + ', ' + padName(keyNote) +
+        (song.steps[keyStep].includes(keyNote) ? ', có nốt' : ', trống');
+    }
+    roll.addEventListener('focus', function () {
+      if (!roll.matches(':focus-visible')) return;
+      keyStep = displayedStep;
+      highlightCell();
+    });
+    roll.addEventListener('keydown', function (event) {
+      if (event.target !== roll || event.ctrlKey || event.altKey || event.metaKey) return;
+      switch (event.key) {
+        case 'ArrowRight': keyStep++; break;
+        case 'ArrowLeft': keyStep--; break;
+        case 'ArrowUp': keyNote++; break;
+        case 'ArrowDown': keyNote--; break;
+        case 'Home': keyStep = 0; break;
+        case 'End': keyStep = song.steps.length - 1; break;
+        case 'Enter': if (event.shiftKey) { jumpToStep(keyStep); break; } if (!event.repeat) toggleCell(keyNote, keyStep); break;
+        default: return;
+      }
+      event.preventDefault();
+      highlightCell();
+    });
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(updateRollWindow).observe(wrap);
     $('#undoRollBtn').addEventListener('click', undoRoll);
     stepField.addEventListener('input', function () { stepDraft = true; });
@@ -294,6 +329,7 @@
     });
     $('#rollAllTracks').addEventListener('change', function () {
       showAllTracks = this.checked;
+      roll.classList.toggle('multi', showAllTracks);
       columns.forEach(function (_, c) { paintRollStep(c); });
       if (shownStep) setPlayhead(shownStep);
     });
@@ -556,6 +592,7 @@
 
   /* ---------- ghi ---------- */
   function updateRecordButton() {
+    $('#recBtn').title = rec ? 'Kết thúc ghi' : 'Ghi tiếp vào cuối lớp đang chọn';
     $('#recBtn').textContent = rec ? 'Dừng ghi' : trackEnd(song.tracks[activeT]) >= 0 ? 'Ghi tiếp' : 'Ghi từ đàn';
   }
   function toggleRec() { if (previewPlayer) previewPlayer.stop(); if (rec) stopRec(); else startRec(); }
@@ -664,7 +701,14 @@
       var rd = document.createElement('input'); rd.type = 'radio'; rd.name = 'trk'; rd.checked = k === activeT;
       rd.setAttribute('aria-label', 'Soạn lớp ' + (k + 1)); rd.addEventListener('change', function () { selectTrack(k); });
       var nm = document.createElement('input'); nm.type = 'text'; nm.value = tr.name; nm.maxLength = 24; nm.setAttribute('aria-label', 'Tên lớp ' + (k + 1));
-      nm.addEventListener('change', function () { tr.name = this.value.replace(/\|/g, '/').trim() || 'Lớp ' + (k + 1); updateTrackInfo(); syncText(); });
+      nm.addEventListener('change', function () {
+        tr.name = this.value.replace(/\|/g, '/').trim() || 'Lớp ' + (k + 1);
+        this.value = tr.name;
+        row.querySelectorAll('.trk-mix button').forEach(function (button) {
+          button.setAttribute('aria-label', button.title + ' · ' + tr.name);
+        });
+        updateTrackInfo(); syncText();
+      });
       var is = document.createElement('select'); is.setAttribute('aria-label', 'Nhạc cụ lớp ' + (k + 1));
       Object.keys(INSTS).forEach(function (id) { opt(is, id, INSTS[id].n); }); is.value = tr.inst;
       is.addEventListener('change', function () {
@@ -680,10 +724,17 @@
       vl.addEventListener('change', function () { syncText(); });
       function flag(key, label, title) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (tr[key] ? ' on' : ''); b.textContent = label; b.title = title; b.setAttribute('aria-pressed', !!tr[key]);
-        b.addEventListener('click', function () { tr[key] = !tr[key]; refreshBus(); renderTracks(); });
+        b.setAttribute('aria-label', title + ' · ' + tr.name);
+        b.addEventListener('click', function () {
+          tr[key] = !tr[key];
+          refreshBus();
+          b.classList.toggle('on', tr[key]);
+          b.setAttribute('aria-pressed', tr[key]);
+          updateTrackInfo();
+        });
         return b;
       }
-      var del = document.createElement('button'); del.type = 'button'; del.className = 'btn small'; del.textContent = 'Xóa'; del.setAttribute('aria-label', 'Xóa lớp ' + (k + 1));
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'btn small'; del.classList.add('danger'); del.textContent = 'Xóa lớp'; del.setAttribute('aria-label', 'Xóa lớp ' + (k + 1));
       del.addEventListener('click', function () {
         if (song.tracks.length < 2) { toast('Cần giữ lại ít nhất một lớp'); return; }
         if (playing) stopPlay();
@@ -707,7 +758,7 @@
   function setSongTitle(title) {
     song.title = title;
     $('#titleIn').value = title;
-    $('#songTitle').textContent = title || 'Bài chưa đặt tên';
+    $('#songTitle').textContent = $('#songTitle').title = title || 'Bài chưa đặt tên';
   }
   function tok(a) { return a.length ? a.map(function (i) { return LETTERS[i]; }).join('+') : '-'; }
   function toText() {
@@ -725,10 +776,22 @@
     });
     return out.join('\n');
   }
+  // Giữ bản nháp dạng chữ tách khỏi lưới cho đến khi người dùng áp dụng.
+  function markSheetDraft() {
+    pendingSheet = $('#sheet').value !== lastSheet;
+    $('#sheetNotice').classList.toggle('pending', pendingSheet);
+    $('#sheetNotice').textContent = pendingSheet
+      ? 'Văn bản chưa áp dụng. Bấm Áp dụng vào lưới trước khi lưu.'
+      : 'Sửa xong, bấm Áp dụng vào lưới trước khi lưu.';
+  }
   function syncText(force) {
     updateRecordButton();
     var ta = $('#sheet');
-    if (force || document.activeElement !== ta) ta.value = toText();
+    if (force || document.activeElement !== ta) {
+      lastSheet = toText();
+      if (!pendingSheet) ta.value = lastSheet;
+      if (pendingSheet && ta.value === lastSheet) markSheetDraft();
+    }
   }
   function parse(text, defInst) {
     var tracks = [], cur = null, bpm = null, title = null, bad = [];
@@ -791,7 +854,8 @@
     tracks.forEach(function (t) { t.steps = normSteps(t.steps, Math.max(32, Math.ceil(m / 8) * 8)); });
     song = { title: title, bpm: bpm, tracks: tracks, steps: tracks[0].steps }; activeT = 0;
     setSongTitle(title); $('#inst').value = tracks[0].inst; setBpm(bpm, true); setCursor(0);
-    renderTracks(); buildRoll(); syncText(true);
+    pendingSheet = false;
+    renderTracks(); buildRoll(); syncText(true); markSheetDraft();
     if (!keepBaseline) songBaseline = $('#sheet').value;
     resetRollScroll = $('#view-compose').hidden;
     if (!resetRollScroll) $('#rollWrap').scrollLeft = 0;
@@ -818,7 +882,7 @@
     var ul = $('#songs'); ul.textContent = '';
     $('#libraryBadge').textContent = cloudState.user ? 'Tài khoản · ' + cloudState.user.username : 'Lưu trên trình duyệt';
     $('#libraryStatus').textContent = cloudState.user
-      ? cloudState.loading ? 'Đang tải thư viện cá nhân…' : cloudState.error || 'Lưu tối đa 100 bài theo tài khoản. Bấm Lưu bài để cập nhật; bài cùng tên sẽ được thay thế.'
+      ? cloudState.loading ? 'Đang tải thư viện cá nhân…' : cloudState.error || 'Lưu tối đa 100 bài theo tài khoản. Lưu bản trên lưới sẽ cập nhật bài cùng tên.'
       : 'Bài đã lưu chỉ nằm trong trình duyệt này. Đăng nhập để lưu theo tài khoản và mở trên thiết bị khác.';
     $('#refreshLibraryBtn').hidden = !cloudState.user;
     $('#refreshLibraryBtn').disabled = cloudState.busy || cloudState.loading;
@@ -826,7 +890,8 @@
     $('#importLocalBtn').textContent = 'Chép bài trên máy vào tài khoản (' + readUser().length + ')';
     $('#importLocalBtn').disabled = cloudState.busy || cloudState.loading || !!cloudState.error;
     $('#saveBtn').disabled = cloudState.busy || (cloudState.user && (cloudState.loading || !!cloudState.error)) || (cloudState.configured && !cloudState.ready && !cloudState.error);
-    $('#saveBtn').textContent = cloudState.user ? 'Lưu vào tài khoản' : 'Lưu bài tại máy';
+    $('#storageLabel').textContent = cloudState.user ? 'Thư viện tài khoản' : 'Thư viện tại máy';
+    $('#saveBtn').textContent = cloudState.user ? 'Lưu bản trên lưới vào tài khoản' : 'Lưu bản trên lưới tại máy';
     function section(title) { var li = document.createElement('li'); li.className = 'library-section'; li.textContent = title; ul.appendChild(li); }
     function add(title, meta, onOpen, onDelete, onPublish) {
       var li = document.createElement('li'), b = document.createElement('button');
@@ -836,23 +901,14 @@
       b.appendChild(s); b.appendChild(m); b.addEventListener('click', onOpen); li.appendChild(b);
       if (onDelete) {
         var d = document.createElement('button'); d.type = 'button'; d.className = 'btn small';
-        d.textContent = 'Xóa'; d.setAttribute('aria-label', 'Xóa bài ' + title); d.disabled = cloudState.busy || cloudState.loading; d.addEventListener('click', onDelete); li.appendChild(d);
+        d.classList.add('danger'); d.textContent = 'Xóa'; d.setAttribute('aria-label', 'Xóa bài ' + title); d.disabled = cloudState.busy || cloudState.loading; d.addEventListener('click', onDelete); li.appendChild(d);
       }
       if (onPublish) {
         var publish = document.createElement('button'); publish.type = 'button'; publish.className = 'btn small'; publish.textContent = 'Công khai';
-        publish.setAttribute('aria-label', 'Công khai bài ' + title); publish.disabled = cloudState.busy || cloudState.loading; publish.addEventListener('click', onPublish); li.appendChild(publish);
+        publish.setAttribute('aria-label', 'Công khai bài ' + title); publish.disabled = cloudState.busy || cloudState.loading; publish.addEventListener('click', onPublish); li.insertBefore(publish, d);
       }
       ul.appendChild(li);
     }
-    section('Bài mẫu');
-    add(BLANK.title, 'trống', function () {
-      loadSong(BLANK.title, BLANK.bpm, [mkTrack('Lớp 1', 'harp')]);
-      toast('Bản nhạc trống. Dán nốt của bạn vào ô Bản nhạc rồi bấm Áp dụng');
-      switchTab('sheet'); $('#sheet').focus();
-    });
-    SONGS.forEach(function (s) {
-      add(s.title, s.bpm + ' bpm', function () { loadSong(s.title, s.bpm, parse(s.text).tracks); switchTab('compose'); });
-    });
     section(cloudState.user ? 'Bài của ' + cloudState.user.username : 'Bài lưu tại máy');
     (cloudState.user ? cloudState.songs : readUser()).forEach(function (s) {
       add(s.title, s.source ? 'từ @' + s.source.username : cloudState.user ? 'tài khoản' : 'tại máy', function () { var r = parse(s.text); loadSong(s.title, s.bpm || r.bpm || 100, r.tracks, s.id); switchTab('compose'); }, async function () {
@@ -867,8 +923,28 @@
         }
       }, cloudState.user ? function () { if (communityUI) communityUI.openPublish(s.id); } : null);
     });
+    if (ul.children.length === 1 && !cloudState.loading && !cloudState.error) {
+      var empty = document.createElement('li');
+      empty.className = 'library-empty hint';
+      empty.textContent = 'Chưa có bài nào. Vào Bản nhạc & AI để lưu bài đầu tiên.';
+      ul.appendChild(empty);
+    }
+    section('Bài mẫu');
+    add(BLANK.title, 'trống', function () {
+      loadSong(BLANK.title, BLANK.bpm, [mkTrack('Lớp 1', 'harp')]);
+      toast('Bản nhạc trống. Dán nốt của bạn vào ô Bản nhạc rồi bấm Áp dụng');
+      switchTab('sheet'); $('#sheet').focus();
+    });
+    SONGS.forEach(function (s) {
+      add(s.title, s.bpm + ' bpm', function () { loadSong(s.title, s.bpm, parse(s.text).tracks); switchTab('compose'); });
+    });
   }
   async function saveSong() {
+    if (pendingSheet) {
+      $('#applyBtn').focus();
+      toast('Chưa lưu. Hãy áp dụng văn bản vào lưới trước.');
+      return;
+    }
     if (lastAll() < 0) { toast('Chưa có nốt nào để lưu'); return; }
     setSongTitle($('#titleIn').value.trim() || 'Bài chưa đặt tên'); syncText(true);
     var value = { title: song.title, bpm: song.bpm, text: toText() };
@@ -943,6 +1019,8 @@
   }
   function updateTrackInfo() {
     if (!song.tracks.length) return;
+    $('#editingTrack').textContent = $('#editingTrack').title = song.tracks[activeT].name;
+    $('#editingTrack').style.setProperty('--track-color', TRACK_COLORS[activeT]);
     $('#trackCount').textContent = song.tracks.length + ' / 8';
     var layered = $('#liveMode').value === 'layered';
     $('#liveStatus').textContent = layered
@@ -973,6 +1051,7 @@
       $('#accountDialogTitle').textContent = isRegister ? 'Tạo tài khoản' : 'Đăng nhập';
       $('#accountSubmit').textContent = isRegister ? 'Đăng ký' : 'Đăng nhập';
       $('#confirmPasswordField').hidden = !isRegister; $('#accountConfirm').required = isRegister;
+      $('#passwordHelp').hidden = !isRegister;
       $('#accountPassword').minLength = isRegister ? 8 : 1;
       $('#accountPassword').autocomplete = isRegister ? 'new-password' : 'current-password';
       $('#loginModeBtn').classList.toggle('primary', !isRegister); $('#registerModeBtn').classList.toggle('primary', isRegister);
@@ -1027,7 +1106,12 @@
       $('#accountName').title = state.user ? state.user.username : '';
       $('#accountBtn').hidden = !!state.user; $('#logoutBtn').hidden = !state.user;
       $('#logoutBtn').disabled = state.busy;
-      $('#accountBtn').textContent = state.configured && !state.ready && !state.error ? 'Đang kết nối…' : 'Đăng nhập / Đăng ký';
+      var accountBtn = $('#accountBtn');
+      accountBtn.textContent = 'Đăng nhập';
+      var registerLabel = document.createElement('span');
+      registerLabel.textContent = ' / Đăng ký';
+      accountBtn.append(registerLabel);
+      if (state.configured && !state.ready && !state.error) accountBtn.textContent = 'Đang kết nối…';
       $('#accountConnection').textContent = !state.configured
         ? 'Tài khoản chưa được mở trên trang này. Bạn vẫn có thể chơi và lưu bài tại máy.'
         : !state.ready ? state.error || 'Đang kết nối tài khoản…' : '';
@@ -1181,6 +1265,28 @@
     });
   }
   function initInterface() {
+    var transport = $('.transport');
+    if (window.matchMedia) {
+      var compactKeyboard = window.matchMedia('(max-width: 760px) and (pointer: coarse)');
+      function placeKeyboardControls() {
+        var panel = compactKeyboard.matches ? $('#mobileKeyboard') : $('#playSurface');
+        panel.append($('#keyboardBtn'), $('#keyboardStatus'));
+      }
+      placeKeyboardControls();
+      if (compactKeyboard.addEventListener) compactKeyboard.addEventListener('change', placeKeyboardControls);
+      else if (compactKeyboard.addListener) compactKeyboard.addListener(placeKeyboardControls);
+    }
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        if (!$('#padDialog').open) document.documentElement.style.setProperty('--transport-h', transport.offsetHeight + 'px');
+      }).observe(transport);
+    }
+    document.addEventListener('focusin', function (event) {
+      var target = event.target;
+      if (window.innerWidth > 760 || target.closest('dialog, .transport, .header') || getComputedStyle(transport).position !== 'sticky') return;
+      var r = target.getBoundingClientRect(), bottom = transport.getBoundingClientRect().bottom;
+      if (r.top < bottom && r.bottom > 0) window.scrollBy(0, r.top - bottom - 10);
+    });
     initExpandedPads();
     initPadColors();
     initAccount();
@@ -1198,7 +1304,10 @@
     updateKeyboardStatus();
     var tabs = Array.from(document.querySelectorAll('[data-tab]'));
     tabs.forEach(function (tab, k) {
-      tab.addEventListener('click', function () { switchTab(tab.dataset.tab); });
+      tab.addEventListener('click', function () {
+        switchTab(tab.dataset.tab);
+        if (window.innerWidth <= 760 && tab.scrollIntoView) $('.tabs').scrollIntoView({ block: 'start' });
+      });
       tab.addEventListener('keydown', function (event) {
         var i = event.key === 'ArrowRight' ? (k + 1) % tabs.length : event.key === 'ArrowLeft' ? (k + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
         if (i >= 0) { event.preventDefault(); switchTab(tabs[i].dataset.tab); tabs[i].focus(); }
@@ -1206,7 +1315,7 @@
     });
     function updateThemeButton() {
       var dark = document.documentElement.dataset.theme === 'dark';
-      $('#themeBtn').textContent = dark ? '☀ Giao diện sáng' : '☾ Giao diện tối';
+      $('#themeBtn').textContent = dark ? 'Sáng' : 'Tối';
       $('#themeBtn').setAttribute('aria-label', dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối');
     }
     updateThemeButton();
@@ -1249,9 +1358,20 @@
     $('#clearBtn').addEventListener('click', function () {
       if (playing) stopPlay();
       song.tracks[activeT].restEnd = -1;
-      song.tracks[activeT].steps = song.steps = normSteps([], song.steps.length); setCursor(0); buildRoll(); syncText(true); toast('Đã xóa lớp này');
+      song.tracks[activeT].steps = song.steps = normSteps([], song.steps.length); setCursor(0); buildRoll(); syncText(true); toast('Đã xóa nốt trong lớp');
     });
-    $('#titleIn').addEventListener('change', function () { setSongTitle(this.value.trim()); syncText(true); });
+    $('#sheet').addEventListener('input', markSheetDraft);
+    $('#titleIn').addEventListener('change', function () {
+      var title = this.value.trim();
+      if (pendingSheet) {
+        var ta = $('#sheet');
+        if (/^# title .*$/m.test(ta.value)) ta.value = ta.value.replace(/^# title .*$/m, function () { return '# title ' + title; });
+        else if (title) ta.value = '# title ' + title + '\n' + ta.value;
+        markSheetDraft();
+        return;
+      }
+      setSongTitle(title); syncText(true);
+    });
     $('#applyBtn').addEventListener('click', applyText);
     $('#copyBtn').addEventListener('click', function () { copyText($('#sheet').value, $('#sheet')); });
     $('#saveBtn').addEventListener('click', saveSong);
@@ -1286,7 +1406,7 @@
       if (playing) stopPlay(); stopPractice(); previewPlayer.play(data, button);
     }
     function stage(data) {
-      previewPlayer.stop(); editingSongId = null; $('#sheet').value = data.text; $('#titleIn').value = data.title; switchTab('sheet'); $('#sheet').focus();
+      previewPlayer.stop(); editingSongId = null; $('#sheet').value = data.text; markSheetDraft(); $('#titleIn').value = data.title; switchTab('sheet'); $('#sheet').focus();
       toast('Đã đưa vào Bản nhạc & AI. Bấm Áp dụng để dùng rồi lưu vào thư viện.');
     }
     window.SkyMidi.init({ toast: toast, copy: copyText, stage: stage, stopPreview: function () { previewPlayer.stop(); }, preview: function (data) { preview(data, $('#midiPreview')); } });

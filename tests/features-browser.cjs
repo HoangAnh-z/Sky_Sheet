@@ -48,6 +48,38 @@ async function register(page, name) {
         };
       });
       await page.goto(origin); await page.waitForFunction(() => !document.querySelector('#saveBtn').disabled);
+      const sizes = await page.evaluate(() => {
+        const tabs = document.querySelector('.tabs'), tracks = document.querySelector('#tracks');
+        const grid = document.querySelector('#rollWrap').getBoundingClientRect();
+        const first = document.querySelector('.cell.on').getBoundingClientRect();
+        return { tabsFit: tabs.scrollWidth <= tabs.clientWidth, tracks: tracks.clientHeight, firstVisible: first.bottom <= grid.bottom };
+      });
+      assert.ok(sizes.tabsFit && sizes.tracks > 0 && sizes.firstVisible, JSON.stringify(sizes));
+      if (viewport.width === 390) {
+        await page.setViewportSize({ width: 375, height: 667 });
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.locator('#rollAllTracks').focus();
+        await page.keyboard.press('Shift+Tab');
+        assert.ok(await page.evaluate(() => {
+          const button = document.querySelector('#rollJump button[type=submit]');
+          const rect = button.getBoundingClientRect();
+          return document.activeElement === button && rect.top >= document.querySelector('.transport').getBoundingClientRect().bottom &&
+            document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === button;
+        }));
+        await page.setViewportSize(viewport);
+      }
+      if (!mobile) {
+        const roll = page.locator('#roll');
+        await roll.focus();
+        await page.keyboard.press('End');
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('Enter');
+        const marked = page.locator('.key-focus.on[data-r="1"]');
+        assert.equal(await marked.count(), 1);
+        await page.keyboard.press('Enter');
+        assert.equal(await marked.count(), 0);
+        await page.keyboard.press('Home');
+      }
       const status = page.locator('#transportState'), loop = page.getByRole('switch', { name: 'Lặp', exact: true });
       assert.ok(await status.isVisible());
       assert.equal(await status.getAttribute('data-state'), 'ready');
@@ -222,6 +254,7 @@ async function register(page, name) {
       assert.equal(await page.locator('#midiExcerpt').isVisible(), true);
       assert.match(await page.locator('#midiStatus').innerText(), /ngoài đoạn đã chọn: 1/);
       await page.locator('#midiRange').selectOption('all');
+      assert.ok(await page.locator('#midiTracks').evaluate(el => el.scrollWidth <= el.clientWidth));
       assert.match(await page.locator('#midiStatus').innerText(), /1367 bước/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       await page.screenshot({ path: path.join(output, `midi-${viewport.width}.png`), fullPage: true });

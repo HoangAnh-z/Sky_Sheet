@@ -38,10 +38,12 @@ Nhật ký phục vụ việc bàn giao giữa các phiên và môn học Prompt
 | 028 | 2026-11-24 | Hiển thị hướng dẫn Space và Shift ngay dưới đàn | Đã xong mã tại máy | [028-hien-thi-phim-tat-ghi-nhac.md](028-hien-thi-phim-tat-ghi-nhac.md) |
 | 029 | 2026-11-24 | Hiển thị bước hiện tại, chỉnh bước và phát tiếp | Đã xong mã tại máy | [029-buoc-hien-tai-va-phat-tiep.md](029-buoc-hien-tai-va-phat-tiep.md) |
 | 030 | 2026-11-24 | Làm nổi bật ô trạng thái và đổi Lặp thành công tắc | Đã xong mã tại máy | [030-trang-thai-va-cong-tac-lap.md](030-trang-thai-va-cong-tac-lap.md) |
+| 031 | 2026-12-26 | Phân tích UI/UX toàn dự án, đề xuất cải thiện và giữ nguyên mã | Đã trả lời | [031-phan-tich-ui-ux.md](031-phan-tich-ui-ux.md) |
+| 032 | 2026-12-26 | Làm mới giao diện và đẩy GitHub để triển khai | Đã xong mã; chờ triển khai | [032-lam-moi-giao-dien.md](032-lam-moi-giao-dien.md) |
 
 Bản ghi 014–020 là lịch sử của workspace thử nghiệm Sky_Sheet_Piano. Các mốc triển khai vào bản chính bắt đầu ở 021.
 
-**Số tiếp theo: 031** — đối chiếu các file/mục lục thực tế trước khi dùng số này.
+**Số tiếp theo: 033** — đối chiếu các file/mục lục thực tế trước khi dùng số này.
 
 ## Quy ước
 
